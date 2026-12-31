@@ -1,63 +1,35 @@
-# E-Commerce Shopper Behaviour & Cart Abandonment Analysis
+# E-Commerce Shopper Behaviour — Analysis of Cart-Abandonment Indicators
 
-**End-to-end analytics project | Python · MySQL · Power BI**
+## Problem
+E-commerce teams need a clearer view of how shopper characteristics and device preferences relate to recorded cart-abandonment and purchase-conversion indicators. This project provides a descriptive analysis of shopper profiles. It does not measure a live checkout funnel or actual lost sales.
 
-This project explores shopper profiles and their cart-abandonment and purchase-conversion indicators using a synthetic e-commerce dataset. It examines segment differences across customer, device, and product-preference dimensions.
+## Data
+The project uses the **E-Commerce Shopper Behavior & Lifestyle** dataset, described as Amazon/Shopify-based and synthetic. The final notebook loads `e_commerce_shopper_behaviour_and_lifestyle.csv`. The analysed file contains **1,000,000 rows and 60 columns**, with one row per shopper profile and a unique `user_id`. The data includes age, numeric income level, device type, budgeting style, preferred product category, spend fields and recorded behavioural indicators. The CSV is large (about 250 MB), so it is not assumed to be stored in this repository.
 
-> **Important scope note:** Each row represents a synthetic shopper profile, not a timestamped website event. The dataset cannot reconstruct an actual session funnel, identify the exact item left in a cart, or measure lost abandoned-cart revenue.
+## Tools
+- **Python:** Pandas for data checks and summaries, Matplotlib for charts, and SciPy for Kruskal–Wallis tests.
+- **SQL:** MySQL for data inspection, a cleaned view and segment-level aggregations.
+- **Power BI:** Three-page dashboard for overview, customer behaviour, and device/product comparisons.
+- **Jupyter Notebook / Kaggle:** Notebook environment for running the analysis with the large CSV.
 
-## Business questions
-- How do abandonment indicators vary across shopper segments?
-- How do average abandonment and conversion indicators differ by age, income, device, and preferred category?
-- How are spend and order-value fields distributed across abandonment groups?
-- Which patterns should be tested with real event-level commerce data?
+## Method
+The notebook checks dataset dimensions, required columns, missing values, duplicate rows, duplicate shopper IDs, blank text values, age ranges, binary flags and rate ranges. It creates a cleaned working copy without unnecessary row deletion. It calculates overall averages and compares abandonment and conversion indicators across age groups, income quartiles, budgeting styles, preferred categories and device groups. Kruskal–Wallis tests compare device-group distributions. Pearson correlations are used to explore selected numeric relationships. All rate fields are interpreted on the source 0–100 scale.
 
-## Dataset
-- Source: E-Commerce Shopper Behavior & Lifestyle dataset on Kaggle.
-- Approximately one million synthetic shopper profiles, as described by the source project documentation.
-- The raw CSV is not committed to this repository; download it from the dataset source and place it in the local data directory before running the notebook.
+## Findings
+The average recorded cart-abandonment indicator is **40.21%**, and the average purchase-conversion indicator is **50.00%**. Average monthly spend is **2,498.78 dataset units**, and average order value is **255.03 dataset units**; a currency was not confirmed. The highest device-group abandonment average is Mobile at **40.23%** and the lowest is Desktop at **40.17%**. Device tests are not statistically significant (abandonment p = **0.5900**; conversion p = **0.2688**). Sports has the highest preferred-category abandonment average (**40.30%**) and Books the lowest (**40.11%**). The strongest observed correlations with the abandonment indicator are impulse-buying score (**0.96**) and financial-decision stress (**0.94**). These are descriptive associations in synthetic data.
 
-## Project assets
-| Asset | Location |
-|---|---|
-| Python EDA notebook | [notebook/E_Commerce_Shopper_Behavior_Simple_EDA.ipynb](notebook/E_Commerce_Shopper_Behavior_Simple_EDA.ipynb) |
-| MySQL analysis | [Sql/E_Commerce_Shopper_Behavior_MySQL_Workbench.sql](Sql/E_Commerce_Shopper_Behavior_MySQL_Workbench.sql) |
-| Power BI report | [powerbi/Cart Abandonment Pattern Analysis.pbix](powerbi/Cart%20Abandonment%20Pattern%20Analysis.pbix) |
-| Dashboard page 1 | [powerbi/page1.png](powerbi/page1.png) |
-| Dashboard page 2 | [powerbi/page 2.png](powerbi/page%202.png) |
-| Dashboard page 3 | [powerbi/page 3.png](powerbi/page%203.png) |
-| Editable report | [report/Ecommerce_Shopper_Behavior_Analysis_Report (1).docx](report/Ecommerce_Shopper_Behavior_Analysis_Report%20(1).docx) |
-| Executive presentation | [report/Ecommerce_Shopper_Behavior_Executive_Presentation.pptx](report/Ecommerce_Shopper_Behavior_Executive_Presentation.pptx) |
+## Recommendations
+Treat small segment differences as hypotheses, not proven causes. Use the results to plan controlled UX or messaging experiments only after real session/event data is available. Collect event timestamps, session IDs, checkout steps, cart values, SKU identifiers, traffic source and campaign data.
 
-## Tools and workflow
-1. Load and inspect the source dataset.
-2. Validate data types, missing values, duplicates, and field definitions.
-3. Clean and prepare columns for analysis.
-4. Use Python for exploratory analysis and segment comparisons.
-5. Use MySQL for business-focused aggregations and analytical queries.
-6. Present selected KPIs and segment comparisons in Power BI.
-7. Document interpretation, limitations, and follow-up questions.
+## Limitations
+The data is synthetic and profile-level. It cannot show exact checkout exit stages, a true product-view-to-purchase funnel, actual abandoned-cart revenue, or causal effects. Preferred category is not the actual abandoned-cart item. The notebook identified **2,759 future-dated** `last_purchase_date` records relative to 30 December 2026; this field must not be described as an event-level shopping trend. Saved notebook outputs were used for this portfolio summary; the original 250 MB CSV was not independently rerun in this review.
 
-## Interpretation and limitations
-- The dataset is synthetic and does not describe verified customers or commercial outcomes.
-- Profile-level fields are not clickstream events. Do not label the output as a measured checkout funnel.
-- Do not multiply average monthly spend by abandonment rate and call it lost revenue; the required cart-item and transaction linkage is unavailable.
-- Device and category differences are descriptive associations, not demonstrated causes.
-- Validate any proposed intervention using event-level sessions, cart items, checkout steps, orders, and revenue data, ideally through a controlled experiment.
+## How to Run
+1. Open the final `.ipynb` in Kaggle or Jupyter.
+2. Add the dataset to the environment and update `file_path` to the CSV location.
+3. Run the notebook from top to bottom and review the printed tables and tests.
+4. For SQL, import the same CSV into the expected MySQL table (`projectdata.e_commerce`) and run the final SQL script.
+5. Open the Power BI `.pbix`, confirm the data source path, refresh, and compare the displayed KPIs with the notebook outputs.
 
-## Reproduce
-1. Download the source CSV from Kaggle using the dataset link in the original project brief or source page.
-2. Place the CSV in a local data directory and update the notebook input path.
-3. Install the Python packages used by the notebook (at minimum pandas, numpy, and matplotlib; verify any additional imports).
-4. Import the data into MySQL and adjust the SQL table name if needed.
-5. Open the PBIX in Power BI Desktop and refresh the source connection.
-
-## Next improvements
-- Add a requirements.txt and a sample configuration for file paths.
-- Add a data dictionary and a small reproducible sample dataset if licensing permits.
-- Record SQL execution results and validate DAX measures in the PBIX.
-- Add screenshots with descriptive filenames and a concise executive summary.
-
----
-**Author:** Vikant Kumar
-**Project type:** Synthetic e-commerce shopper behaviour analytics
+## Author
+**Vikant Kumar** — Data Analyst portfolio project. Tools: Python, SQL, Power BI.
